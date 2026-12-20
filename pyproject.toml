@@ -1,6 +1,6 @@
 [project]
 name = "lu_art_fest_app"
-version = "1.0.0"
+version = "1.0.1"
 description = "App de gestão de eventos e decoração Lu Art' Fest"
 requires-python = ">=3.10"
 dependencies = [

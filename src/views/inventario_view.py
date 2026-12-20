@@ -10,7 +10,7 @@ import urllib.request
 import webbrowser
 from src.database.sqlite_manager import DatabaseManager
 from src.utils.cloudinary_uploader import resumir_erro_upload, upload_foto
-from src.utils.theme import CARD_BG, CARD_BORDER, PRIMARY, TEXT_PRIMARY, TEXT_SECONDARY
+from src.utils.theme import BG_COLOR, CARD_BG, CARD_BORDER, PRIMARY, TEXT_PRIMARY, TEXT_SECONDARY
 
 logger = logging.getLogger(__name__)
 
@@ -55,48 +55,100 @@ class InventarioView(ft.Container):
         itens = [i for i in self.db.obter_inventario() if not i.get("is_kit")]
         
         for item in itens:
-            icone = ft.Icons.INVENTORY_2
-            cor_status = ft.Colors.GREEN if item['status_conservacao'] == 'Normal' else ft.Colors.RED
+            status_txt = item.get("status_conservacao") or "Normal"
+            cor_status = ft.Colors.GREEN_700 if status_txt == "Normal" else ft.Colors.RED_700
+            bg_status = ft.Colors.GREEN_50 if status_txt == "Normal" else ft.Colors.RED_50
             valor_formatado = f"R$ {item.get('valor_aluguel', 0.0):,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
-            
-            foto_widget = ft.Icon(icone, color=PRIMARY, size=30)
-            foto_url = item.get('foto_url')
-            
+
+            foto_widget = ft.Container(
+                content=ft.Icon(ft.Icons.INVENTORY_2, color=PRIMARY, size=28),
+                width=56,
+                height=56,
+                bgcolor=BG_COLOR,
+                border_radius=8,
+                border=ft.Border.all(1, CARD_BORDER),
+                alignment=ft.Alignment.CENTER,
+            )
+            foto_url = item.get("foto_url") or ""
             if foto_url:
                 if foto_url.startswith("http"):
-                    foto_widget = ft.Image(src=foto_url, width=40, height=40, border_radius=5, fit=ft.BoxFit.COVER)
+                    foto_widget = ft.Image(src=foto_url, width=56, height=56, border_radius=8, fit=ft.BoxFit.COVER)
                 elif os.path.exists(foto_url):
-                    foto_widget = ft.Image(src=os.path.abspath(foto_url), width=40, height=40, border_radius=5, fit=ft.BoxFit.COVER)
+                    foto_widget = ft.Image(src=os.path.abspath(foto_url), width=56, height=56, border_radius=8, fit=ft.BoxFit.COVER)
+
+            badge_status = ft.Container(
+                content=ft.Text(status_txt, size=10, color=cor_status, weight=ft.FontWeight.BOLD),
+                bgcolor=bg_status,
+                border_radius=6,
+                padding=ft.Padding.symmetric(horizontal=6, vertical=2),
+            )
+
+            col_centro = ft.Column(
+                [
+                    ft.Text(
+                        item["nome_item"],
+                        size=15,
+                        weight=ft.FontWeight.BOLD,
+                        color=TEXT_PRIMARY,
+                    ),
+                    ft.Text(
+                        f"{item.get('categoria') or 'Geral'} • Qtd: {item.get('quantidade_total', 1)} un.",
+                        size=12,
+                        color=TEXT_SECONDARY,
+                    ),
+                    ft.Row(
+                        [
+                            ft.Text(valor_formatado, size=14, weight=ft.FontWeight.BOLD, color=ft.Colors.GREEN_700),
+                            badge_status,
+                        ],
+                        spacing=8,
+                        vertical_alignment=ft.CrossAxisAlignment.CENTER,
+                        wrap=True,
+                    ),
+                ],
+                expand=True,
+                spacing=4,
+            )
+
+            col_acoes = ft.Column(
+                [
+                    ft.IconButton(
+                        icon=ft.Icons.SHARE,
+                        icon_color=ft.Colors.GREEN_600,
+                        icon_size=20,
+                        tooltip="Compartilhar no WhatsApp",
+                        style=ft.ButtonStyle(padding=4),
+                        on_click=lambda e, i=item: self.main_page.run_task(self.compartilhar_item, i),
+                    ),
+                    ft.IconButton(
+                        icon=ft.Icons.EDIT,
+                        icon_color=ft.Colors.BLUE_600,
+                        icon_size=20,
+                        tooltip="Editar Item",
+                        style=ft.ButtonStyle(padding=4),
+                        on_click=lambda e, i=item: self.abrir_formulario(e, i),
+                    ),
+                    ft.IconButton(
+                        icon=ft.Icons.DELETE,
+                        icon_color=ft.Colors.RED_400,
+                        icon_size=20,
+                        tooltip="Excluir Item",
+                        style=ft.ButtonStyle(padding=4),
+                        on_click=lambda e, i=item: self.excluir_item(i),
+                    ),
+                ],
+                spacing=0,
+                alignment=ft.MainAxisAlignment.CENTER,
+                horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+            )
 
             card = ft.Container(
-                content=ft.ListTile(
-                    leading=foto_widget,
-                    title=ft.Row([
-                        ft.Text(item['nome_item'], weight=ft.FontWeight.BOLD),
-                        ft.Container(
-                            content=ft.Text("KIT", size=10, color=ft.Colors.WHITE, weight=ft.FontWeight.BOLD),
-                            bgcolor=ft.Colors.BLUE_600,
-                            padding=ft.Padding.symmetric(horizontal=6, vertical=2),
-                            border_radius=4,
-                            visible=bool(item['is_kit'])
-                        )
-                    ]),
-                    subtitle=ft.Column([
-                        ft.Text(f"Categoria: {item['categoria']} | Qtd: {item['quantidade_total']} un."),
-                        ft.Text(f"Aluguel: {valor_formatado}", weight=ft.FontWeight.BOLD, color=ft.Colors.GREEN_700),
-                        ft.Text(f"Status: {item['status_conservacao']}", color=cor_status, weight=ft.FontWeight.BOLD, size=12)
-                    ], spacing=2),
-                    trailing=ft.Row([
-                        ft.IconButton(
-                            icon=ft.Icons.SHARE,
-                            icon_color=ft.Colors.GREEN_600,
-                            tooltip="Compartilhar no WhatsApp",
-                            on_click=lambda e, i=item: self.main_page.run_task(self.compartilhar_item, i),
-                        ),
-                        ft.IconButton(icon=ft.Icons.EDIT, icon_color=ft.Colors.BLUE_600, on_click=lambda e, i=item: self.abrir_formulario(e, i)),
-                        ft.IconButton(icon=ft.Icons.DELETE, icon_color=ft.Colors.RED_400, on_click=lambda e, i=item: self.excluir_item(i))
-                    ], width=145, spacing=0, alignment=ft.MainAxisAlignment.END)
+                content=ft.Row(
+                    [foto_widget, col_centro, col_acoes],
+                    vertical_alignment=ft.CrossAxisAlignment.CENTER,
+                    spacing=12,
                 ),
+                padding=ft.Padding.symmetric(horizontal=12, vertical=10),
                 bgcolor=CARD_BG,
                 border_radius=10,
                 border=ft.Border.all(1, CARD_BORDER),

@@ -6,7 +6,7 @@ import webbrowser
 import flet as ft
 from src.utils.theme import BG_COLOR, CARD_BORDER, PRIMARY, TEXT_PRIMARY, TEXT_SECONDARY
 
-APP_VERSION = "1.0.0"
+APP_VERSION = "1.0.1"
 GITHUB_REPO = "ryandevbr/lu_art_fest_app"
 
 
