@@ -1,0 +1,29 @@
+# Ambiente Virtual
+venv/
+env/
+.venv/
+
+# Variáveis de Ambiente (NUNCA subir para o GitHub)
+.env
+
+# Arquivos do Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+
+# Banco de dados local e arquivos gerados
+*.db
+*.sqlite3
+*.pdf
+
+# Build do Flet / Android
+build/
+dist/
+.apk
+.aab
+
+# Configurações do VS Code / PyCharm
+.vscode/
+.idea/

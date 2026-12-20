@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lu Art' Fest • Roteiro Musical</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --amber-50: #fffbeb;
+      --amber-100: #fef3c7;
+      --amber-200: #fde68a;
+      --amber-500: #f59e0b;
+      --amber-600: #d97706;
+      --amber-700: #b45309;
+      --amber-900: #78350f;
+      --green-50: #f0fdf4;
+      --green-200: #bbf7d0;
+      --green-600: #16a34a;
+      --green-800: #166534;
+      --red-50: #fef2f2;
+      --red-200: #fecaca;
+      --red-600: #dc2626;
+      --red-800: #991b1b;
+      --gray-50: #f9fafb;
+      --gray-200: #e5e7eb;
+      --gray-500: #6b7280;
+      --gray-700: #374151;
+      --gray-900: #111827;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(180deg, var(--amber-50) 0%, #f8f6f2 100%);
+      color: var(--gray-900);
+      min-height: 100vh;
+      padding: 16px 12px 48px;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .header {
+      background: linear-gradient(135deg, var(--amber-600), var(--amber-700));
+      color: #fff;
+      border-radius: 16px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(180, 83, 9, 0.22);
+      margin-bottom: 18px;
+    }
+
+    .header h1 {
+      font-size: 1.6rem;
+      letter-spacing: 0.4px;
+      margin-bottom: 4px;
+    }
+
+    .header p {
+      font-size: 0.92rem;
+      opacity: 0.92;
+    }
+
+    .event-badge {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 6px 14px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .card {
+      background: #fff;
+      border: 1px solid var(--gray-200);
+      border-radius: 14px;
+      padding: 18px 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--amber-900);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-subtitle {
+      font-size: 0.85rem;
+      color: var(--gray-500);
+      margin-bottom: 14px;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      font-size: 0.95rem;
+    }
+
+    @media (min-width: 520px) {
+      .info-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .info-item {
+      background: var(--amber-50);
+      border: 1px solid var(--amber-200);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .info-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--amber-700);
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .info-value {
+      font-weight: 600;
+      color: var(--gray-900);
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--gray-700);
+      margin-bottom: 6px;
+    }
+
+    .field input,
+    .field textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      background: #fff;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .field input:focus,
+    .field textarea:focus {
+      outline: none;
+      border-color: var(--amber-600);
+      box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.15);
+    }
+
+    .field textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    .section-obrig {
+      background: var(--green-50);
+      border-color: var(--green-200);
+    }
+
+    .section-obrig .card-title {
+      color: var(--green-800);
+    }
+
+    .section-proib {
+      background: var(--red-50);
+      border-color: var(--red-200);
+    }
+
+    .section-proib .card-title {
+      color: var(--red-800);
+    }
+
+    .chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .chip {
+      border: 1px solid #d1d5db;
+      background: #fff;
+      color: var(--gray-700);
+      padding: 8px 13px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s ease;
+    }
+
+    .chip:hover {
+      border-color: var(--amber-500);
+    }
+
+    .chip.selected-obrig {
+      background: var(--green-600);
+      border-color: var(--green-600);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(22, 163, 74, 0.25);
+    }
+
+    .chip.selected-proib {
+      background: var(--red-600);
+      border-color: var(--red-600);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(220, 38, 38, 0.25);
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 14px 20px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--amber-500), var(--amber-600));
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(217, 119, 6, 0.28);
+      transition: transform 0.1s, opacity 0.15s;
+    }
+
+    .btn-submit:active {
+      transform: scale(0.99);
+    }
+
+    .btn-submit:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .status-box {
+      padding: 14px 16px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      display: none;
+    }
+
+    .status-box.show {
+      display: block;
+    }
+
+    .status-box.info {
+      background: var(--amber-100);
+      color: var(--amber-900);
+      border: 1px solid var(--amber-200);
+    }
+
+    .status-box.success {
+      background: var(--green-50);
+      color: var(--green-800);
+      border: 1px solid var(--green-200);
+    }
+
+    .status-box.error {
+      background: var(--red-50);
+      color: var(--red-800);
+      border: 1px solid var(--red-200);
+    }
+
+    .loading {
+      text-align: center;
+      padding: 40px 16px;
+      color: var(--amber-900);
+      font-weight: 600;
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 0.8rem;
+      color: var(--gray-500);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Lu Art' Fest</h1>
+      <p>Roteiro Musical do Evento</p>
+      <div id="badge-tipo" class="event-badge" style="display: none;"></div>
+    </div>
+
+    <div id="status-box" class="status-box"></div>
+    <div id="loading" class="loading">Carregando dados do seu evento...</div>
+
+    <div id="app-content" style="display: none;">
+      <div class="card">
+        <div class="card-title">Dados do Evento</div>
+        <div class="info-grid">
+          <div class="info-item">
+            <div class="info-label">Cliente</div>
+            <div id="info-cliente" class="info-value">-</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Tipo</div>
+            <div id="info-tipo" class="info-value">-</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Data</div>
+            <div id="info-data" class="info-value">-</div>
+          </div>
+        </div>
+      </div>
+
+      <form id="form-musicas">
+        <div class="card">
+          <div class="card-title" id="titulo-entradas">Músicas de Entrada</div>
+          <p class="card-subtitle">Informe o nome da música e do artista para cada momento do seu evento.</p>
+          <div id="campos-entradas"></div>
+        </div>
+
+        <div class="card section-obrig">
+          <div class="card-title">Estilos Obrigatórios na Boate</div>
+          <p class="card-subtitle">Toque nos estilos musicais que NÃO podem faltar na pista:</p>
+          <div id="chips-obrigatorios" class="chips-wrap"></div>
+          <div class="field">
+            <label for="musicas-obrigatorias">Músicas específicas obrigatórias (opcional)</label>
+            <textarea id="musicas-obrigatorias" placeholder="Ex: Evidências - Chitãozinho & Xororó..."></textarea>
+          </div>
+        </div>
+
+        <div class="card section-proib">
+          <div class="card-title">Estilos Proibidos na Boate</div>
+          <p class="card-subtitle">Toque nos estilos que você NÃO quer que toquem na festa:</p>
+          <div id="chips-proibidos" class="chips-wrap"></div>
+          <div class="field">
+            <label for="musicas-proibidas">Músicas específicas proibidas (opcional)</label>
+            <textarea id="musicas-proibidas" placeholder="Ex: Músicas com letra explícita..."></textarea>
+          </div>
+        </div>
+
+        <button id="btn-salvar" type="submit" class="btn-submit">Salvar Roteiro Musical</button>
+      </form>
+    </div>
+
+    <div class="footer">Lu Art' Fest • Gestão de Eventos e Decoração</div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://ajmhcuejltjplcmrepud.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_GMgIU-POKLmxI4B8nfS2zg_wG433qUS";
+
+    const CAMPOS_POR_TIPO_EVENTO = {
+      "Casamento": [
+        { chave: "entrada_noivo", rotulo: "Entrada do Noivo" },
+        { chave: "entrada_pais", rotulo: "Entrada dos Pais" },
+        { chave: "entrada_padrinhos", rotulo: "Entrada dos Padrinhos" },
+        { chave: "entrada_daminhas", rotulo: "Entrada das Daminhas / Pajens" },
+        { chave: "entrada_noiva", rotulo: "Entrada da Noiva" },
+        { chave: "entrada_aliancas", rotulo: "Entrada das Alianças" },
+        { chave: "cumprimentos", rotulo: "Cumprimentos / Assinaturas" },
+        { chave: "saida_noivos", rotulo: "Saída dos Noivos" },
+        { chave: "entrada_festa", rotulo: "Entrada dos Noivos na Festa" },
+        { chave: "valsa", rotulo: "Valsa / Primeira Dança" },
+        { chave: "jogar_buque", rotulo: "Hora do Buquê" }
+      ],
+      "15 Anos": [
+        { chave: "entrada_pais", rotulo: "Entrada dos Pais" },
+        { chave: "entrada_amigos", rotulo: "Entrada dos Amigos / Casais" },
+        { chave: "entrada_debutante", rotulo: "Entrada da Debutante" },
+        { chave: "valsa_pai", rotulo: "Valsa com o Pai" },
+        { chave: "valsa_principe", rotulo: "Valsa com o Príncipe / 15 Casais" },
+        { chave: "troca_vestido", rotulo: "Entrada após Troca de Vestido" },
+        { chave: "parabens", rotulo: "Hora do Parabéns / Bolo" },
+        { chave: "abertura_pista", rotulo: "Abertura da Pista / Dança Coreografada" }
+      ],
+      "Aniversário": [
+        { chave: "recepcao", rotulo: "Música de Recepção / Ambiente" },
+        { chave: "entrada_aniversariante", rotulo: "Entrada do(a) Aniversariante" },
+        { chave: "retrospectiva", rotulo: "Música da Retrospectiva" },
+        { chave: "parabens", rotulo: "Hora do Parabéns" },
+        { chave: "abertura_pista", rotulo: "Abertura da Pista de Dança" }
+      ],
+      "Formatura": [
+        { chave: "entrada_familia", rotulo: "Entrada dos Pais / Família" },
+        { chave: "entrada_formando", rotulo: "Entrada do(a) Formando(a)" },
+        { chave: "valsa", rotulo: "Valsa da Formatura" },
+        { chave: "brinde", rotulo: "Música do Brinde / Homenagem" },
+        { chave: "abertura_pista", rotulo: "Abertura da Pista" }
+      ],
+      "Padrão": [
+        { chave: "entrada_pais", rotulo: "Entrada dos Pais / Família" },
+        { chave: "entrada_principal", rotulo: "Entrada Principal" },
+        { chave: "homenagem", rotulo: "Momento Especial / Homenagem" },
+        { chave: "valsa", rotulo: "Valsa / Dança Especial (se houver)" },
+        { chave: "abertura_pista", rotulo: "Abertura da Pista" }
+      ]
+    };
+
+    const ESTILOS_BOATE = [
+      "Sertanejo",
+      "Funk",
+      "Pagode",
+      "Pop",
+      "Eletrônica",
+      "Axé",
+      "Forró",
+      "Rock",
+      "Flashback 80/90",
+      "MPB",
+      "Reggaeton",
+      "Gospel"
+    ];
+
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const state = {
+      eventoId: null,
+      formularioId: null,
+      tipoNome: "Padrão",
+      camposAtuais: [],
+      estilosObrigatorios: new Set(),
+      estilosProibidos: new Set()
+    };
+
+    function normalizarTexto(texto) {
+      return (texto || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .trim()
+        .toLowerCase();
+    }
+
+    function obterCamposPorTipo(tipoNome) {
+      const norm = normalizarTexto(tipoNome);
+      for (const [chave, campos] of Object.entries(CAMPOS_POR_TIPO_EVENTO)) {
+        if (chave !== "Padrão" && normalizarTexto(chave) === norm) {
+          return campos;
+        }
+      }
+      if (norm.includes("casamento")) return CAMPOS_POR_TIPO_EVENTO["Casamento"];
+      if (norm.includes("15") || norm.includes("debutante")) return CAMPOS_POR_TIPO_EVENTO["15 Anos"];
+      if (norm.includes("aniversario") || norm.includes("infantil")) return CAMPOS_POR_TIPO_EVENTO["Aniversário"];
+      if (norm.includes("formatura")) return CAMPOS_POR_TIPO_EVENTO["Formatura"];
+      return CAMPOS_POR_TIPO_EVENTO["Padrão"];
+    }
+
+    function formatarDataBR(valor) {
+      if (!valor) return "A definir";
+      const match = String(valor).match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (match) return `${match[3]}/${match[2]}/${match[1]}`;
+      return valor;
+    }
+
+    function mostrarStatus(mensagem, tipo = "info") {
+      const box = document.getElementById("status-box");
+      box.textContent = mensagem;
+      box.className = `status-box show ${tipo}`;
+    }
+
+    function normalizarRespostas(raw, tipoNome) {
+      const obj = raw && typeof raw === "object" ? raw : {};
+      const entradas = {};
+
+      if (obj.entradas && typeof obj.entradas === "object") {
+        Object.entries(obj.entradas).forEach(([k, v]) => {
+          if (v != null) entradas[k] = String(v);
+        });
+      } else {
+        const isCasamento = normalizarTexto(tipoNome).includes("casamento");
+        if (obj.entrada_pais) entradas.entrada_pais = String(obj.entrada_pais);
+        if (obj.entrada_padrinhos) entradas.entrada_padrinhos = String(obj.entrada_padrinhos);
+        if (obj.entrada_principal) {
+          entradas[isCasamento ? "entrada_noiva" : "entrada_principal"] = String(obj.entrada_principal);
+        }
+        if (obj.valse) entradas.valsa = String(obj.valse);
+      }
+
+      const estilosObrig = Array.isArray(obj.boate_estilos_obrigatorios) ? obj.boate_estilos_obrigatorios : [];
+      const estilosProib = Array.isArray(obj.boate_estilos_proibidos) ? obj.boate_estilos_proibidos : [];
+      const musicasObrig = obj.boate_musicas_obrigatorias ?? obj.boate_obrigatorias ?? "";
+      const musicasProib = obj.boate_musicas_proibidas ?? obj.boate_proibidas ?? "";
+
+      return {
+        entradas,
+        boate_estilos_obrigatorios: estilosObrig,
+        boate_musicas_obrigatorias: String(musicasObrig || ""),
+        boate_estilos_proibidos: estilosProib,
+        boate_musicas_proibidas: String(musicasProib || "")
+      };
+    }
+
+    function renderizarCamposEntrada(campos, entradasSalvas) {
+      const container = document.getElementById("campos-entradas");
+      container.innerHTML = "";
+
+      campos.forEach((campo) => {
+        const div = document.createElement("div");
+        div.className = "field";
+
+        const label = document.createElement("label");
+        label.setAttribute("for", `campo_${campo.chave}`);
+        label.textContent = campo.rotulo;
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.id = `campo_${campo.chave}`;
+        input.name = campo.chave;
+        input.placeholder = "Nome da música e artista";
+        input.value = entradasSalvas[campo.chave] || "";
+
+        div.appendChild(label);
+        div.appendChild(input);
+        container.appendChild(div);
+      });
+    }
+
+    function renderizarChips() {
+      const wrapObrig = document.getElementById("chips-obrigatorios");
+      const wrapProib = document.getElementById("chips-proibidos");
+      wrapObrig.innerHTML = "";
+      wrapProib.innerHTML = "";
+
+      ESTILOS_BOATE.forEach((estilo) => {
+        const btnObrig = document.createElement("button");
+        btnObrig.type = "button";
+        btnObrig.className = "chip" + (state.estilosObrigatorios.has(estilo) ? " selected-obrig" : "");
+        btnObrig.textContent = estilo;
+        btnObrig.addEventListener("click", () => {
+          if (state.estilosObrigatorios.has(estilo)) {
+            state.estilosObrigatorios.delete(estilo);
+          } else {
+            state.estilosObrigatorios.add(estilo);
+            state.estilosProibidos.delete(estilo);
+          }
+          renderizarChips();
+        });
+        wrapObrig.appendChild(btnObrig);
+
+        const btnProib = document.createElement("button");
+        btnProib.type = "button";
+        btnProib.className = "chip" + (state.estilosProibidos.has(estilo) ? " selected-proib" : "");
+        btnProib.textContent = estilo;
+        btnProib.addEventListener("click", () => {
+          if (state.estilosProibidos.has(estilo)) {
+            state.estilosProibidos.delete(estilo);
+          } else {
+            state.estilosProibidos.add(estilo);
+            state.estilosObrigatorios.delete(estilo);
+          }
+          renderizarChips();
+        });
+        wrapProib.appendChild(btnProib);
+      });
+    }
+
+    async function carregarEvento() {
+      const params = new URLSearchParams(window.location.search);
+      const eventoId = (params.get("id") || "").trim();
+      const loadingEl = document.getElementById("loading");
+
+      if (!eventoId) {
+        loadingEl.style.display = "none";
+        mostrarStatus("Link inválido: o identificador do evento (?id=...) não foi informado.", "error");
+        return;
+      }
+
+      state.eventoId = eventoId;
+
+      try {
+        const { data: evento, error: erroEvento } = await supabaseClient
+          .from("eventos")
+          .select("id, data_evento, cliente_id, tipo_evento_id")
+          .eq("id", eventoId)
+          .maybeSingle();
+
+        if (erroEvento) throw erroEvento;
+        if (!evento) {
+          loadingEl.style.display = "none";
+          mostrarStatus("Evento não encontrado. Verifique se o link está correto ou sincronizado.", "error");
+          return;
+        }
+
+        let clienteNome = "Cliente";
+        let tipoNome = "Padrão";
+
+        if (evento.cliente_id) {
+          const { data: cli } = await supabaseClient
+            .from("clientes")
+            .select("nome_completo")
+            .eq("id", evento.cliente_id)
+            .maybeSingle();
+          if (cli && cli.nome_completo) clienteNome = cli.nome_completo;
+        }
+
+        if (evento.tipo_evento_id) {
+          const { data: tipo } = await supabaseClient
+            .from("tipos_evento")
+            .select("nome")
+            .eq("id", evento.tipo_evento_id)
+            .maybeSingle();
+          if (tipo && tipo.nome) tipoNome = tipo.nome;
+        }
+
+        state.tipoNome = tipoNome;
+        state.camposAtuais = obterCamposPorTipo(tipoNome);
+
+        document.getElementById("info-cliente").textContent = clienteNome;
+        document.getElementById("info-tipo").textContent = tipoNome;
+        document.getElementById("info-data").textContent = formatarDataBR(evento.data_evento);
+        document.getElementById("titulo-entradas").textContent = `Músicas de Entrada (${tipoNome})`;
+
+        const badge = document.getElementById("badge-tipo");
+        badge.textContent = `${tipoNome} • ${formatarDataBR(evento.data_evento)}`;
+        badge.style.display = "inline-block";
+
+        // Busca respostas já salvas em formulario_som
+        const { data: formSalvo } = await supabaseClient
+          .from("formulario_som")
+          .select("id, respostas_json")
+          .eq("evento_id", eventoId)
+          .maybeSingle();
+
+        let rawRespostas = {};
+        if (formSalvo) {
+          state.formularioId = formSalvo.id;
+          if (formSalvo.respostas_json) {
+            try {
+              rawRespostas = typeof formSalvo.respostas_json === "string"
+                ? JSON.parse(formSalvo.respostas_json)
+                : formSalvo.respostas_json;
+            } catch (_) {
+              rawRespostas = {};
+            }
+          }
+        }
+
+        const normalizado = normalizarRespostas(rawRespostas, tipoNome);
+        state.estilosObrigatorios = new Set(normalizado.boate_estilos_obrigatorios);
+        state.estilosProibidos = new Set(
+          normalizado.boate_estilos_proibidos.filter((e) => !state.estilosObrigatorios.has(e))
+        );
+
+        renderizarCamposEntrada(state.camposAtuais, normalizado.entradas);
+        renderizarChips();
+
+        document.getElementById("musicas-obrigatorias").value = normalizado.boate_musicas_obrigatorias;
+        document.getElementById("musicas-proibidas").value = normalizado.boate_musicas_proibidas;
+
+        loadingEl.style.display = "none";
+        document.getElementById("app-content").style.display = "block";
+      } catch (err) {
+        console.error("Erro ao carregar evento:", err);
+        loadingEl.style.display = "none";
+        mostrarStatus(`Erro ao carregar dados do evento: ${err.message || err}`, "error");
+      }
+    }
+
+    document.getElementById("form-musicas").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("btn-salvar");
+      btn.disabled = true;
+      btn.textContent = "Salvando...";
+
+      try {
+        const entradas = {};
+        state.camposAtuais.forEach((campo) => {
+          const input = document.getElementById(`campo_${campo.chave}`);
+          const val = (input?.value || "").trim();
+          if (val) entradas[campo.chave] = val;
+        });
+
+        const payload = {
+          entradas,
+          boate_estilos_obrigatorios: ESTILOS_BOATE.filter((est) => state.estilosObrigatorios.has(est)),
+          boate_musicas_obrigatorias: (document.getElementById("musicas-obrigatorias").value || "").trim(),
+          boate_estilos_proibidos: ESTILOS_BOATE.filter((est) => state.estilosProibidos.has(est)),
+          boate_musicas_proibidas: (document.getElementById("musicas-proibidas").value || "").trim()
+        };
+
+        const registroId = state.formularioId || (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`);
+
+        const { data, error } = await supabaseClient
+          .from("formulario_som")
+          .upsert(
+            {
+              id: registroId,
+              evento_id: state.eventoId,
+              respostas_json: JSON.stringify(payload),
+              atualizado_em: new Date().toISOString()
+            },
+            { onConflict: "evento_id" }
+          )
+          .select("id")
+          .maybeSingle();
+
+        if (error) throw error;
+        if (data && data.id) state.formularioId = data.id;
+
+        mostrarStatus("Roteiro musical salvo com sucesso! Você pode atualizar suas escolhas sempre que precisar.", "success");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } catch (err) {
+        console.error("Erro ao salvar formulário:", err);
+        mostrarStatus(`Não foi possível salvar: ${err.message || err}`, "error");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Salvar Roteiro Musical";
+      }
+    });
+
+    carregarEvento();
+  </script>
+</body>
+</html>

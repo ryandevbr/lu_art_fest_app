@@ -1,0 +1,28 @@
+[project]
+name = "lu_art_fest_app"
+version = "1.0.0"
+description = "App de gestão de eventos e decoração Lu Art' Fest"
+requires-python = ">=3.10"
+dependencies = [
+    "flet>=0.24.0",
+    "supabase>=2.0.0",
+    "fpdf2>=2.7.0",
+    "cloudinary>=1.40.0",
+    "python-dotenv>=1.0.0",
+    "por-extenso"
+]
+
+[tool.flet]
+org = "com.luartfest"
+product = "Lu Art Fest"
+company = "Lu Art Fest"
+copyright = "Copyright (c) 2024 Lu Art Fest"
+
+[tool.flet.app]
+include = [".env"]
+
+[tool.flet.android]
+# ESSENCIAL: Isso obriga o Flet a extrair essas libs no Android 
+# para que o fpdf2 consiga achar as fontes e o Pillow (PIL) as imagens.
+extract_packages = ["fpdf", "PIL", "fontTools", "cloudinary", "supabase"]
+icon = "assets/logo.jpeg"

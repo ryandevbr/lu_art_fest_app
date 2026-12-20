@@ -1,0 +1,5 @@
+flet>=0.24.0
+supabase>=2.0.0
+fpdf2>=2.7.0
+cloudinary>=1.40.0
+python-dotenv>=1.0.0
